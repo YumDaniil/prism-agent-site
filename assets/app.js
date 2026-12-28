@@ -473,6 +473,47 @@
     });
   }
 
+  // Отсчёт до релиза: 1 января 2027, 12:00 МСК
+  var cdClock = doc.getElementById('countdown');
+  if (cdClock) {
+    var cdTarget = Date.parse('2027-01-01T12:00:00+03:00');
+    var cdBox = cdClock.closest('.countdown__inner') || cdClock.parentNode;
+    var cdTitle = doc.getElementById('cdTitle');
+    var cdNote = doc.getElementById('cdNote');
+    var cdTimer = null;
+    var cdPlural = function (n, one, few, many) {
+      var m10 = n % 10, m100 = n % 100;
+      if (m10 === 1 && m100 !== 11) return one;
+      if (m10 >= 2 && m10 <= 4 && (m100 < 10 || m100 >= 20)) return few;
+      return many;
+    };
+    var cdPad = function (n) { return (n < 10 ? '0' : '') + n; };
+    var cdTick = function () {
+      var ms = cdTarget - Date.now();
+      if (ms <= 0) {
+        cdBox.classList.add('is-done');
+        if (cdTitle) cdTitle.textContent = 'Релиз вышел!';
+        if (cdNote) cdNote.innerHTML = 'Новая версия уже на сайте – <a href="#download">скачать</a>.';
+        if (cdTimer) clearInterval(cdTimer);
+        return;
+      }
+      var s = Math.floor(ms / 1000);
+      var d = Math.floor(s / 86400); s -= d * 86400;
+      var h = Math.floor(s / 3600); s -= h * 3600;
+      var m = Math.floor(s / 60); s -= m * 60;
+      doc.getElementById('cdDays').textContent = String(d);
+      doc.getElementById('cdDaysWord').textContent = cdPlural(d, 'день', 'дня', 'дней');
+      doc.getElementById('cdHours').textContent = cdPad(h);
+      doc.getElementById('cdHoursWord').textContent = cdPlural(h, 'час', 'часа', 'часов');
+      doc.getElementById('cdMinutes').textContent = cdPad(m);
+      doc.getElementById('cdMinutesWord').textContent = cdPlural(m, 'минута', 'минуты', 'минут');
+      doc.getElementById('cdSeconds').textContent = cdPad(s);
+      doc.getElementById('cdSecondsWord').textContent = cdPlural(s, 'секунда', 'секунды', 'секунд');
+    };
+    cdTick();
+    cdTimer = setInterval(cdTick, 1000);
+  }
+
   window.__prismSiteReady = true;
 })();
 

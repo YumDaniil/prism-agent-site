@@ -613,6 +613,29 @@ kbd {
   .ny-tree { width: 70px; }
 }
 
+/* ============================ Отсчёт до релиза ============================ */
+.countdown { position: relative; z-index: 1; padding: clamp(24px, 3vw, 40px) clamp(16px, 4vw, 40px) 0; }
+.countdown__inner {
+  position: relative; max-width: var(--maxw); margin: 0 auto; text-align: center; overflow: hidden;
+  padding: clamp(22px, 3vw, 34px) clamp(16px, 3vw, 30px) clamp(20px, 2.6vw, 30px);
+  border: 1px solid var(--line); border-radius: var(--r-lg);
+  background: radial-gradient(90% 130% at 50% 0%, rgba(127, 156, 255, .13), transparent 62%), var(--panel);
+}
+.countdown__inner::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 2px; background: var(--spectrum); opacity: .85; }
+.countdown__title { margin: 8px 0 0; font-size: clamp(22px, 2.6vw, 32px); letter-spacing: -.03em; }
+.countdown__clock { display: flex; justify-content: center; align-items: flex-start; gap: clamp(2px, .8vw, 10px); margin-top: clamp(14px, 2vw, 22px); }
+.countdown__cell { display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: clamp(48px, 7vw, 92px); }
+.countdown__cell b { font-family: var(--mono); font-weight: 600; font-size: clamp(32px, 5.4vw, 60px); line-height: 1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.countdown__cell:nth-child(1) b { color: var(--s-red); }
+.countdown__cell:nth-child(3) b { color: var(--s-orange); }
+.countdown__cell:nth-child(5) b { color: var(--s-green); }
+.countdown__cell:nth-child(7) b { color: var(--s-cyan); }
+.countdown__cell span { color: var(--muted); font-size: 13px; letter-spacing: .02em; }
+.countdown__sep { font-family: var(--mono); font-weight: 600; font-size: clamp(24px, 4vw, 44px); line-height: 1; color: rgba(255, 255, 255, .42); padding-top: 1px; animation: cdBlink 1s steps(1, end) infinite; }
+@keyframes cdBlink { 50% { opacity: .2; } }
+.countdown__note { margin: 16px auto 0; max-width: 560px; color: var(--muted); font-size: 14px; }
+.countdown__inner.is-done .countdown__clock { display: none; }
+
 /* ============================ Уменьшение движения ============================ */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
