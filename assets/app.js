@@ -244,13 +244,54 @@
     });
   });
 
-  /* ---------- Пыль на фоне ---------- */
+  /* ---------- Фон: пыль, снег и салюты ---------- */
   var canvas = doc.getElementById('dust');
+  var burst = function () {}; // задаётся ниже, когда холст готов
+  var snowBoost = function () {};
   if (canvas && canvas.getContext && !reduceMotion) {
     var ctx = canvas.getContext('2d');
     var dpr = Math.min(2, window.devicePixelRatio || 1);
-    var w = 0, h = 0, dots = [];
+    var w = 0, h = 0, dots = [], snow = [], fx = [];
+    var snowMul = 1;
+    var snowSeason = (function () { var m = new Date().getMonth(); return m === 11 || m === 0; })();
     var palette = ['255,255,255', '255,179,71', '111,227,161', '90,209,230', '127,156,255'];
+    var fxColors = ['#ff6b5a', '#ffb347', '#ffe066', '#6fe3a1', '#5ad1e6', '#7f9cff', '#b58cff', '#ffffff'];
+
+    function initSnow() {
+      snow = [];
+      if (!snowSeason) return;
+      var count = Math.min(110, Math.round(w * h / 20000));
+      for (var i = 0; i < count; i++) {
+        snow.push({
+          x: Math.random() * w, y: Math.random() * h,
+          r: 0.8 + Math.random() * 2.1,
+          vy: 0.25 + Math.random() * 0.6,
+          ph: Math.random() * Math.PI * 2,
+          sw: 0.4 + Math.random() * 0.7,
+          a: 0.28 + Math.random() * 0.42
+        });
+      }
+    }
+
+    burst = function (x, y, opts) {
+      opts = opts || {};
+      var n = opts.count || 60;
+      var cols = opts.colors || fxColors;
+      for (var i = 0; i < n; i++) {
+        var a = Math.random() * Math.PI * 2;
+        var sp = (opts.power || 6) * (0.25 + Math.random() * 0.95);
+        fx.push({
+          x: x, y: y,
+          vx: Math.cos(a) * sp,
+          vy: Math.sin(a) * sp - (opts.lift == null ? 1.2 : opts.lift),
+          r: 1.1 + Math.random() * (opts.size || 3),
+          c: cols[Math.floor(Math.random() * cols.length)],
+          life: 1,
+          decay: 0.011 + Math.random() * 0.018
+        });
+      }
+    };
+    snowBoost = function () { snowMul = 3; };
 
     function resize() {
       w = window.innerWidth; h = window.innerHeight;
@@ -270,6 +311,7 @@
           c: palette[Math.floor(Math.random() * palette.length)]
         });
       }
+      initSnow();
     }
     window.addEventListener('resize', resize);
     resize();
@@ -280,8 +322,9 @@
       if (ts - last < 33) return; // ~30 fps: фон неторопливый
       last = ts;
       ctx.clearRect(0, 0, w, h);
-      for (var i = 0; i < dots.length; i++) {
-        var d = dots[i];
+      var i, d;
+      for (i = 0; i < dots.length; i++) {
+        d = dots[i];
         d.x += d.vx; d.y += d.vy;
         if (d.x < -10) d.x = w + 10;
         if (d.x > w + 10) d.x = -10;
@@ -292,9 +335,142 @@
         ctx.fillStyle = 'rgba(' + d.c + ',' + d.a + ')';
         ctx.fill();
       }
+      if (snow.length) {
+        snowMul += (1 - snowMul) * 0.006;
+        for (i = 0; i < snow.length; i++) {
+          d = snow[i];
+          d.y += d.vy * snowMul;
+          d.x += Math.sin(ts / 1000 * d.sw + d.ph) * 0.3;
+          if (d.y > h + 8) { d.y = -8; d.x = Math.random() * w; }
+          if (d.x < -8) d.x = w + 8;
+          if (d.x > w + 8) d.x = -8;
+          ctx.beginPath();
+          ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(255,255,255,' + d.a + ')';
+          ctx.fill();
+        }
+      }
+      for (i = fx.length - 1; i >= 0; i--) {
+        var p = fx[i];
+        p.vx *= 0.985; p.vy = p.vy * 0.985 + 0.12;
+        p.x += p.vx; p.y += p.vy;
+        p.life -= p.decay;
+        if (p.life <= 0) { fx.splice(i, 1); continue; }
+        ctx.globalAlpha = Math.max(0, p.life);
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r * (0.6 + p.life * 0.6), 0, Math.PI * 2);
+        ctx.fillStyle = p.c;
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
     }
-    if (!doc.hidden) window.requestAnimationFrame(frame);
+    window.requestAnimationFrame(frame);
   }
+
+  /* ---------- Новогоднее: гирлянда, тост и пасхалки ---------- */
+  var toastEl = doc.getElementById('nyToast');
+  var toastTimer = null;
+  function showToast(text) {
+    if (!toastEl) return;
+    toastEl.textContent = text;
+    toastEl.classList.add('is-visible');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('is-visible'); }, 2800);
+  }
+
+  // Гирлянда: лампочки расставляются вдоль провода
+  var garlandEl = doc.getElementById('garland');
+  var garlandWire = doc.getElementById('garlandWire');
+  var bulbColors = ['#ff6b5a', '#ffb347', '#ffe066', '#6fe3a1', '#5ad1e6', '#7f9cff', '#b58cff'];
+  function buildGarland() {
+    if (!garlandEl || !garlandWire) return;
+    Array.prototype.slice.call(garlandEl.querySelectorAll('.bulb')).forEach(function (b) { b.remove(); });
+    var W = garlandEl.clientWidth;
+    if (!W) return;
+    var len = garlandWire.getTotalLength();
+    var n = Math.max(5, Math.min(26, Math.round(W / 62)));
+    for (var i = 0; i < n; i++) {
+      var pt = garlandWire.getPointAtLength(len * (i + 0.5) / n);
+      var b = doc.createElement('span');
+      b.className = 'bulb';
+      b.style.left = (pt.x * (W / 1000)).toFixed(1) + 'px';
+      b.style.top = pt.y.toFixed(1) + 'px';
+      b.style.setProperty('--bc', bulbColors[i % bulbColors.length]);
+      b.style.animationDelay = (-i * 0.37).toFixed(2) + 's';
+      garlandEl.appendChild(b);
+    }
+  }
+  buildGarland();
+  window.addEventListener('resize', buildGarland);
+
+  // Пасхалка 1: пять кликов по ромбу-логотипу в шапке
+  var brand = doc.querySelector('.nav__brand');
+  if (brand) {
+    var brandClicks = 0, brandTimer = null;
+    brand.addEventListener('click', function (ev) {
+      brandClicks++;
+      clearTimeout(brandTimer);
+      brandTimer = setTimeout(function () { brandClicks = 0; }, 2600);
+      if (brandClicks >= 5) {
+        brandClicks = 0;
+        var svg = brand.querySelector('svg');
+        if (svg) {
+          svg.classList.remove('is-spin'); void svg.offsetWidth; svg.classList.add('is-spin');
+          var r = svg.getBoundingClientRect();
+          burst(r.left + r.width / 2, r.top + r.height / 2, { count: 70, power: 6.5, lift: 0.4, size: 2.6 });
+        }
+        showToast('С Новым годом! 🎄');
+        ev.preventDefault();
+      }
+    });
+  }
+
+  // Пасхалка 2: клик по большому «100%»
+  var zeroEl = doc.querySelector('.inside__zero .zero');
+  if (zeroEl) {
+    zeroEl.addEventListener('click', function () {
+      var r = zeroEl.getBoundingClientRect();
+      burst(r.left + r.width / 2, r.top + r.height / 2, { count: 90, power: 8, size: 3.4 });
+      zeroEl.classList.remove('is-pop'); void zeroEl.offsetWidth; zeroEl.classList.add('is-pop');
+      showToast('100% новогоднего настроения ❄');
+    });
+  }
+
+  // Пасхалка 3: набрать «2027» на клавиатуре — салют и метель
+  var seq = '', seqTimer = null;
+  doc.addEventListener('keydown', function (ev) {
+    if (!ev.key || ev.key.length !== 1 || ev.key < '0' || ev.key > '9') return;
+    var tag = (ev.target && ev.target.tagName || '').toLowerCase();
+    if (tag === 'input' || tag === 'textarea') return;
+    seq = (seq + ev.key).slice(-4);
+    clearTimeout(seqTimer);
+    seqTimer = setTimeout(function () { seq = ''; }, 1600);
+    if (seq === '2027') {
+      seq = '';
+      snowBoost();
+      showToast('С Новым годом! 🎆');
+      for (var i = 0; i < 7; i++) {
+        (function (k) {
+          setTimeout(function () {
+            burst(window.innerWidth * (0.12 + Math.random() * 0.76), window.innerHeight * (0.12 + Math.random() * 0.45),
+              { count: 80, power: 7.5, size: 3.2, lift: 1.4 });
+          }, k * 260);
+        })(i);
+      }
+    }
+  });
+
+  // Клик по снежинке «С Новым годом!» в шапке hero
+  var nyTag = doc.querySelector('.eyebrow__ny');
+  if (nyTag) {
+    nyTag.addEventListener('click', function () {
+      snowBoost();
+      var r = nyTag.getBoundingClientRect();
+      burst(r.left + r.width / 2, r.top + r.height / 2, { count: 36, power: 4.5, lift: 0.6, size: 2.2, colors: ['#ffffff', '#5ad1e6', '#7f9cff', '#b58cff'] });
+      showToast('❄ С Новым годом!');
+    });
+  }
+
   window.__prismSiteReady = true;
 })();
 
