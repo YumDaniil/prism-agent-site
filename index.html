@@ -1,0 +1,485 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prism Agent — ИИ-агент на вашем компьютере</title>
+  <meta name="description" content="Prism Agent — настольный ИИ-агент: пять режимов, работа с файлами и документами, размышления модели и подтверждение перед каждым действием. Всё — в одной папке на вашем компьютере.">
+  <meta name="theme-color" content="#08090b">
+  <meta property="og:title" content="Prism Agent — ИИ-агент на вашем компьютере">
+  <meta property="og:description" content="Пять режимов, свои ключи, размышления модели и подтверждение перед действиями. Скачайте для macOS, Windows или Linux.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://prismagent.ru/">
+  <meta property="og:image" content="https://prismagent.ru/assets/img/screen-conversation.png">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="preload" href="assets/fonts/MonaSans.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="assets/fonts/JetBrainsMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <script>
+    document.documentElement.classList.add('js');
+    // Страховка: если app.js не загрузится, контент всё равно покажется.
+    setTimeout(function () { if (!window.__prismSiteReady) document.documentElement.classList.remove('js'); }, 3500);
+  </script>
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body class="is-loading">
+
+  <!-- Прелоадер: луч проходит через призму и распадается на спектр -->
+  <div class="preloader" id="preloader" aria-hidden="true">
+    <svg class="preloader__mark" viewBox="0 0 120 120" width="84" height="84" fill="none">
+      <defs>
+        <linearGradient id="pl-beam" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#ffffff" stop-opacity=".0"/>
+          <stop offset=".55" stop-color="#ffffff" stop-opacity=".9"/>
+          <stop offset="1" stop-color="#ffffff" stop-opacity=".9"/>
+        </linearGradient>
+        <linearGradient id="pl-spec" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#ff6b5a"/>
+          <stop offset=".25" stop-color="#ffb347"/>
+          <stop offset=".5" stop-color="#6fe3a1"/>
+          <stop offset=".75" stop-color="#5ad1e6"/>
+          <stop offset="1" stop-color="#9b8cff"/>
+        </linearGradient>
+      </defs>
+      <path class="preloader__beam" d="M2 60 H46" stroke="url(#pl-beam)" stroke-width="3" stroke-linecap="round"/>
+      <path d="M52 24 L86 86 H18 Z" stroke="url(#pl-spec)" stroke-width="2.5" stroke-linejoin="round"/>
+      <path class="preloader__fan" d="M72 52 L118 22 M74 58 L118 44 M75 64 L118 66 M74 70 L118 88 M72 76 L118 104"
+            stroke="url(#pl-spec)" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+    <div class="preloader__word">PRISM AGENT</div>
+    <div class="preloader__bar"><i></i></div>
+  </div>
+
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+
+  <!-- Живой фон: медленные частицы -->
+  <canvas id="dust" class="dust" aria-hidden="true"></canvas>
+
+  <header class="nav" id="nav">
+    <a class="nav__brand" href="#top" aria-label="Prism Agent — наверх">
+      <svg viewBox="0 0 32 32" width="26" height="26" fill="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="lg-mark" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#ffb86c"/>
+            <stop offset=".45" stop-color="#6fe3a1"/>
+            <stop offset="1" stop-color="#7f9cff"/>
+          </linearGradient>
+        </defs>
+        <path d="M16 3.5 L29 26.5 H3 Z" stroke="url(#lg-mark)" stroke-width="2.2" stroke-linejoin="round"/>
+        <path d="M16 11.5 L22 22 H10 Z" fill="url(#lg-mark)" opacity=".85"/>
+      </svg>
+      <span>Prism&nbsp;Agent</span>
+    </a>
+
+    <nav class="nav__links" id="navLinks" aria-label="Разделы страницы">
+      <a href="#features">Возможности</a>
+      <a href="#screens">Интерфейс</a>
+      <a href="#inside">Как устроен</a>
+      <a href="#download">Установка</a>
+      <a href="#faq">Вопросы</a>
+    </nav>
+
+    <div class="nav__cta">
+      <a class="icon-btn" href="https://github.com/YumDaniil/prism-agent" target="_blank" rel="noopener" aria-label="Prism Agent на GitHub">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.7.5.5 5.7.5 12c0 5.1 3.3 9.4 7.9 10.9.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.4-3.9-1.4-.5-1.3-1.3-1.7-1.3-1.7-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.8-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.5-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6a11.5 11.5 0 0 0 7.9-10.9C23.5 5.7 18.3.5 12 .5Z"/></svg>
+      </a>
+      <a class="btn btn--solid btn--sm" href="#download">Скачать</a>
+    </div>
+  </header>
+
+  <main id="top">
+
+    <!-- ================= HERO ================= -->
+    <section class="hero" id="hero">
+      <div class="hero__bg" aria-hidden="true">
+        <div class="glow glow--warm"></div>
+        <div class="glow glow--cool"></div>
+        <svg class="prism-art" viewBox="0 0 1440 760" preserveAspectRatio="xMidYMid slice" fill="none">
+          <defs>
+            <linearGradient id="beam-in" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#fff" stop-opacity="0"/>
+              <stop offset=".6" stop-color="#fff" stop-opacity=".55"/>
+              <stop offset="1" stop-color="#fff" stop-opacity=".9"/>
+            </linearGradient>
+            <linearGradient id="spec-1" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff6b5a" stop-opacity=".0"/><stop offset=".3" stop-color="#ff6b5a" stop-opacity=".55"/><stop offset="1" stop-color="#ff6b5a" stop-opacity="0"/></linearGradient>
+            <linearGradient id="spec-2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffb347" stop-opacity=".0"/><stop offset=".3" stop-color="#ffb347" stop-opacity=".55"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></linearGradient>
+            <linearGradient id="spec-3" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffe066" stop-opacity=".0"/><stop offset=".3" stop-color="#ffe066" stop-opacity=".5"/><stop offset="1" stop-color="#ffe066" stop-opacity="0"/></linearGradient>
+            <linearGradient id="spec-4" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6fe3a1" stop-opacity=".0"/><stop offset=".3" stop-color="#6fe3a1" stop-opacity=".5"/><stop offset="1" stop-color="#6fe3a1" stop-opacity="0"/></linearGradient>
+            <linearGradient id="spec-5" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5ad1e6" stop-opacity=".0"/><stop offset=".3" stop-color="#5ad1e6" stop-opacity=".5"/><stop offset="1" stop-color="#5ad1e6" stop-opacity="0"/></linearGradient>
+            <linearGradient id="spec-6" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7f9cff" stop-opacity=".0"/><stop offset=".3" stop-color="#7f9cff" stop-opacity=".55"/><stop offset="1" stop-color="#7f9cff" stop-opacity="0"/></linearGradient>
+            <filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="6"/></filter>
+          </defs>
+          <path class="prism-art__beam" d="M-40 430 L640 380" stroke="url(#beam-in)" stroke-width="3" filter="url(#soft)"/>
+          <path class="prism-art__beam prism-art__beam--core" d="M-40 430 L640 380" stroke="#fff" stroke-opacity=".55" stroke-width="1.4"/>
+          <g class="prism-art__prism">
+            <path d="M660 250 L830 560 H490 Z" stroke="rgba(255,255,255,.32)" stroke-width="1.5" fill="rgba(255,255,255,.02)"/>
+            <path d="M660 250 L700 560" stroke="rgba(255,255,255,.09)"/>
+          </g>
+          <g class="prism-art__spectrum">
+            <path d="M790 420 L1500 60" stroke="url(#spec-1)" stroke-width="10" filter="url(#soft)"/>
+            <path d="M796 428 L1500 150" stroke="url(#spec-2)" stroke-width="10" filter="url(#soft)"/>
+            <path d="M800 436 L1500 250" stroke="url(#spec-3)" stroke-width="9" filter="url(#soft)"/>
+            <path d="M802 444 L1500 360" stroke="url(#spec-4)" stroke-width="10" filter="url(#soft)"/>
+            <path d="M800 452 L1500 470" stroke="url(#spec-5)" stroke-width="10" filter="url(#soft)"/>
+            <path d="M794 460 L1500 590" stroke="url(#spec-6)" stroke-width="11" filter="url(#soft)"/>
+          </g>
+        </svg>
+      </div>
+
+      <div class="hero__inner">
+        <div class="hero__copy">
+          <p class="eyebrow reveal"><span class="eyebrow__dot"></span> Версия 0.1.11.28 · macOS · Windows · Linux</p>
+          <h1 class="hero__title reveal" style="--d:.05s">
+            ИИ-агент,<br>
+            <span class="grad">который живёт</span><br>
+            на вашем компьютере
+          </h1>
+          <p class="hero__lede reveal" style="--d:.12s">
+            Prism Agent — настольный ИИ-агент: пять режимов, работа с файлами и документами,
+            размышления модели и подтверждение перед каждым действием. Ядро, чаты, навыки и ключи —
+            в одной папке на вашем устройстве.
+          </p>
+          <div class="hero__actions reveal" style="--d:.18s">
+            <a class="btn btn--solid btn--lg" href="#download">
+              Скачать
+              <svg viewBox="0 0 20 20" width="16" height="16" fill="none" aria-hidden="true"><path d="M10 3v9m0 0 3.5-3.5M10 12 6.5 8.5M4 15.5h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
+            <a class="btn btn--ghost btn--lg" href="#features">Что умеет</a>
+          </div>
+          <p class="hero__note reveal" style="--d:.24s">Один архив — приложение, ядро, Python и библиотеки уже внутри.</p>
+        </div>
+
+        <div class="hero__visual reveal" style="--d:.15s">
+          <div class="hero__shot" id="heroShot" data-tilt>
+            <div class="shot-frame">
+              <div class="shot-frame__bar">
+                <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                <span class="shot-frame__title">Prism Agent</span>
+              </div>
+              <img src="assets/img/screen-history.png" width="1280" height="820" alt="Окно Prism Agent: история чатов, диалог с агентом и поле ввода">
+            </div>
+            <div class="chip chip--a" aria-hidden="true">5 режимов</div>
+            <div class="chip chip--b" aria-hidden="true">свои ключи</div>
+            <div class="chip chip--c" aria-hidden="true">всё локально</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= STATS ================= -->
+    <section class="stats" aria-label="Коротко в цифрах">
+      <div class="stats__grid">
+        <div class="stat reveal"><b data-count="5">5</b><span>режимов работы</span></div>
+        <div class="stat reveal" style="--d:.05s"><b data-count="3">3</b><span>стиля интерфейса</span></div>
+        <div class="stat reveal" style="--d:.1s"><b data-count="3">3</b><span>системы: macOS · Windows · Linux</span></div>
+        <div class="stat reveal" style="--d:.15s"><b data-count="0">0</b><span>собственных серверов</span></div>
+      </div>
+    </section>
+
+    <!-- ================= MARQUEE ================= -->
+    <section class="marquee" aria-label="Провайдеры моделей">
+      <div class="marquee__label">Провайдеры, которые вы подключаете</div>
+      <div class="marquee__viewport">
+        <div class="marquee__track" id="marqueeTrack">
+          <span>OpenAI API</span><i></i><span>Anthropic</span><i></i><span>Google AI Studio</span><i></i>
+          <span>DeepSeek</span><i></i><span>xAI</span><i></i><span>OpenCode</span><i></i>
+          <span>Kimi / Moonshot</span><i></i><span>Z.AI · GLM</span><i></i><span>MiniMax</span><i></i>
+          <span>Qwen</span><i></i><span>GitHub Copilot</span><i></i><span>NVIDIA NIM</span><i></i>
+          <span>LM Studio</span><i></i><span>Hugging Face</span><i></i><span>AWS Bedrock</span><i></i>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= FEATURES (BENTO) ================= -->
+    <section class="section" id="features">
+      <div class="section__head reveal">
+        <p class="kicker">Возможности</p>
+        <h2 class="section__title">Не просто чат. <span class="muted">Агент, который делает.</span></h2>
+        <p class="section__lede">Пять режимов под разные задачи, видимые размышления модели и подтверждение перед каждым действием.</p>
+      </div>
+
+      <div class="bento">
+        <article class="card card--modes reveal">
+          <h3 class="card__title">Пять режимов — под задачу</h3>
+          <ul class="modes" aria-label="Режимы работы">
+            <li><b>Универсальный</b><span>Общие вопросы, объяснения и планирование.</span></li>
+            <li><b>Кодер</b><span>Планирование, реализация, тестирование и обзор кода.</span></li>
+            <li><b>Исследование</b><span>Поиск по источникам и сверка фактов.</span></li>
+            <li><b>Автоматизация</b><span>План, предпросмотр и подтверждение действий.</span></li>
+            <li><b>Документы</b><span>Извлечение содержания и сравнение документов.</span></li>
+          </ul>
+        </article>
+
+        <article class="card card--keys reveal" style="--d:.06s">
+          <h3 class="card__title">Свои провайдеры и ключи</h3>
+          <p class="card__text">Подключите любой из десятков провайдеров и работайте на своей модели — от OpenAI и Anthropic до DeepSeek, Kimi, MiniMax, Qwen и локального LM Studio. Ключ хранится только в вашей папке данных.</p>
+          <div class="chips" aria-hidden="true">
+            <span>OpenAI</span><span>Anthropic</span><span>Google AI Studio</span><span>DeepSeek</span><span>xAI</span><span>OpenCode</span><span>Kimi</span><span>Z.AI · GLM</span><span>MiniMax</span><span>Qwen</span><span>GitHub Copilot</span><span>LM Studio</span>
+          </div>
+        </article>
+
+        <article class="card card--reasoning reveal" style="--d:.06s">
+          <div class="card__shot card__shot--top">
+            <img src="assets/img/screen-reasoning.png" width="1280" height="820" loading="lazy" alt="Ответ модели с раскрытым блоком размышлений">
+          </div>
+          <h3 class="card__title">Размышления модели — на виду</h3>
+          <p class="card__text">Глубина размышлений переключается прямо у поля ввода — от «выключено» до «максимум». А шаги размышлений можно раскрыть и свернуть.</p>
+        </article>
+
+        <article class="card card--approval reveal">
+          <div class="card__shot card__shot--top">
+            <img src="assets/img/screen-approval.png" width="1280" height="820" loading="lazy" alt="Карточка подтверждения: Prism Agent Core запросил разрешение записать файл">
+          </div>
+          <h3 class="card__title">Подтверждение перед действиями</h3>
+          <p class="card__text">Агент не меняет ничего молча: перед действием появляется карточка согласования с деталями — «Разрешить» или «Запретить» решаете вы.</p>
+        </article>
+
+        <article class="card card--styles reveal">
+          <h3 class="card__title">Три стиля интерфейса</h3>
+          <p class="card__text">Prism, классический и рельсовый. Светлая и тёмная темы, любой акцентный цвет и масштаб интерфейса.</p>
+          <div class="swatches" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        </article>
+
+        <article class="card card--files reveal" style="--d:.06s">
+          <div class="card__shot card__shot--top">
+            <img src="assets/img/screen-attachments.png" width="1280" height="820" loading="lazy" alt="Поле ввода Prism Agent с прикреплёнными файлами">
+          </div>
+          <h3 class="card__title">Файлы и документы</h3>
+          <p class="card__text">Прикрепляйте файлы прямо в поле ввода: агент извлечёт содержание, разберёт документ и сравнит его с другим.</p>
+        </article>
+
+        <article class="card card--keyshot reveal" style="--d:.12s">
+          <h3 class="card__title">Горячие клавиши</h3>
+          <p class="card__text"><kbd>⌘B</kbd> — скрыть или показать панель чатов, <kbd>⇧⌘B</kbd> — панель быстрой навигации. И командный центр для всех действий.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ================= SCREENS ================= -->
+    <section class="section" id="screens">
+      <div class="section__head reveal">
+        <p class="kicker">Интерфейс</p>
+        <h2 class="section__title">Посмотрите вблизи</h2>
+        <p class="section__lede">Настоящие экраны Prism Agent. Выберите, что показать.</p>
+      </div>
+
+      <div class="gallery reveal" id="gallery">
+        <div class="gallery__stage">
+          <figure class="gallery__frame" data-tilt>
+            <img id="galleryImage" src="assets/img/screen-conversation.png" width="1280" height="820" alt="">
+            <figcaption class="gallery__caption">
+              <span class="gallery__label">
+                <span class="gallery__num" id="galleryNum">01</span>
+                <span class="gallery__name" id="galleryName">Диалог с агентом</span>
+              </span>
+              <span class="gallery__arrows">
+                <button class="arrow" id="galleryPrev" type="button" aria-label="Предыдущий экран">
+                  <svg viewBox="0 0 20 20" width="18" height="18" fill="none" aria-hidden="true"><path d="M12.5 4 6.5 10l6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+                <button class="arrow" id="galleryNext" type="button" aria-label="Следующий экран">
+                  <svg viewBox="0 0 20 20" width="18" height="18" fill="none" aria-hidden="true"><path d="M7.5 4l6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+              </span>
+            </figcaption>
+          </figure>
+        </div>
+
+        <div class="gallery__thumbs" id="galleryThumbs" role="tablist" aria-label="Экраны приложения">
+          <button class="thumb is-active" type="button" role="tab" aria-selected="true" data-src="assets/img/screen-conversation.png" data-name="Диалог с агентом"><img src="assets/img/screen-conversation.png" loading="lazy" alt=""></button>
+          <button class="thumb" type="button" role="tab" aria-selected="false" data-src="assets/img/screen-reasoning.png" data-name="Размышления модели"><img src="assets/img/screen-reasoning.png" loading="lazy" alt=""></button>
+          <button class="thumb" type="button" role="tab" aria-selected="false" data-src="assets/img/screen-history.png" data-name="История чатов"><img src="assets/img/screen-history.png" loading="lazy" alt=""></button>
+          <button class="thumb" type="button" role="tab" aria-selected="false" data-src="assets/img/screen-commands.png" data-name="Командный центр"><img src="assets/img/screen-commands.png" loading="lazy" alt=""></button>
+          <button class="thumb" type="button" role="tab" aria-selected="false" data-src="assets/img/screen-models.png" data-name="Выбор модели"><img src="assets/img/screen-models.png" loading="lazy" alt=""></button>
+          <button class="thumb" type="button" role="tab" aria-selected="false" data-src="assets/img/screen-providers.png" data-name="Провайдеры и ключи"><img src="assets/img/screen-providers.png" loading="lazy" alt=""></button>
+          <button class="thumb" type="button" role="tab" aria-selected="false" data-src="assets/img/screen-appearance.png" data-name="Внешний вид"><img src="assets/img/screen-appearance.png" loading="lazy" alt=""></button>
+          <button class="thumb" type="button" role="tab" aria-selected="false" data-src="assets/img/screen-markdown.png" data-name="Markdown: код, таблицы, списки"><img src="assets/img/screen-markdown.png" loading="lazy" alt=""></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= INSIDE ================= -->
+    <section class="section" id="inside">
+      <div class="section__head reveal">
+        <p class="kicker">Как устроен</p>
+        <h2 class="section__title">Один архив. <span class="muted">Всё своё.</span></h2>
+        <p class="section__lede">Внутри архива — приложение, ядро Prism Agent Core, Python и библиотеки. Ничего не нужно доустанавливать.</p>
+      </div>
+
+      <div class="steps">
+        <article class="step reveal">
+          <span class="step__num">01</span>
+          <h3>Скачайте и распакуйте</h3>
+          <p>Архив для вашей системы: macOS, Windows или Linux. В нём уже всё — приложение и ядро.</p>
+        </article>
+        <article class="step reveal" style="--d:.07s">
+          <span class="step__num">02</span>
+          <h3>Запустите</h3>
+          <p>При первом запуске появится окно «Установка ядра» с полосой прогресса: ядро копируется в системную папку. Окно установки само сменится чатом.</p>
+        </article>
+        <article class="step reveal" style="--d:.14s">
+          <span class="step__num">03</span>
+          <h3>Работайте</h3>
+          <p>Чаты, навыки, память, настройки и ключи остаются в вашей папке данных. Приложение можно переносить и обновлять — ничего не пропадёт.</p>
+        </article>
+      </div>
+
+      <div class="inside">
+        <div class="inside__data reveal">
+          <h3 class="card__title">Одна системная папка для всего</h3>
+          <p class="card__text">В папку приложения Prism Agent ничего не пишет.</p>
+          <div class="table" role="table" aria-label="Где хранятся данные">
+            <div class="table__row table__row--head" role="row"><span role="columnheader">Система</span><span role="columnheader">Папка</span></div>
+            <div class="table__row" role="row"><span role="cell">macOS</span><code role="cell">~/.prism-agent</code></div>
+            <div class="table__row" role="row"><span role="cell">Linux</span><code role="cell">~/.local/share/prism-agent</code></div>
+            <div class="table__row" role="row"><span role="cell">Windows</span><code role="cell">%APPDATA%\prism-agent</code></div>
+          </div>
+          <p class="inside__small">Внутри: <code>core/</code> — ядро, <code>profile/</code> — чаты, навыки, память, настройки и ключи, <code>client-state.json</code> — вид интерфейса.</p>
+        </div>
+
+        <div class="inside__zero reveal" style="--d:.08s">
+          <div class="zero">0</div>
+          <h3 class="card__title">собственных серверов</h3>
+          <p class="card__text">У Prism Agent нет своих серверов и аккаунтов: запросы идут напрямую к выбранному провайдеру по вашему ключу. Проверка обновлений — с GitHub Releases.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= DOWNLOAD ================= -->
+    <section class="section section--download" id="download">
+      <div class="section__head reveal">
+        <p class="kicker">Установка</p>
+        <h2 class="section__title">Скачать Prism Agent</h2>
+        <p class="section__lede">Версия <b>0.1.11.28</b> (build 334) · бесплатно · один архив для каждой системы.</p>
+      </div>
+
+      <div class="downloads">
+        <article class="dl reveal">
+          <div class="dl__head">
+            <svg class="dl__icon" viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M16.4 12.9c0-2.3 1.9-3.4 2-3.5-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.1-2.8.9-3.5.9-.7 0-1.8-.9-3-.8-1.5 0-2.9.9-3.7 2.3-1.6 2.7-.4 6.8 1.1 9 .8 1.1 1.6 2.3 2.8 2.2 1.1 0 1.6-.7 2.9-.7 1.4 0 1.8.7 3 .7 1.2 0 2-1.1 2.7-2.2.9-1.3 1.2-2.5 1.2-2.6 0 0-2.3-.9-2.3-3.5ZM14.2 5.8c.6-.8 1-1.8.9-2.9-.9 0-2 .6-2.6 1.4-.6.7-1.1 1.8-.9 2.8 1 .1 2-.5 2.6-1.3Z"/></svg>
+            <div><h3>macOS</h3><p class="dl__meta">macOS 14+ · Apple Silicon</p></div>
+            <span class="dl__size">169,1 МБ</span>
+          </div>
+          <a class="btn btn--solid btn--block" href="https://github.com/YumDaniil/prism-agent/releases/download/build-334/Prism-Agent-0.1.11.28-macos.zip">Скачать для macOS</a>
+          <details class="dl__more">
+            <summary>Или через Homebrew</summary>
+            <div class="codeblock">
+              <button class="copy" type="button" data-copy aria-label="Скопировать команды">Скопировать</button>
+              <pre><code id="brewCmd">brew trust yumdaniil/prism-agent
+brew install --cask yumdaniil/prism-agent/prism-agent</code></pre>
+            </div>
+          </details>
+        </article>
+
+        <article class="dl reveal" style="--d:.07s">
+          <div class="dl__head">
+            <svg class="dl__icon" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M3 5.5 10.2 4.5v7H3v-6Zm8.2-1.2L21 3v8.5h-9.8V4.3ZM3 12.5h7.2v7L3 18.5v-6Zm8.2 0H21V21l-9.8-1.3v-7.2Z"/></svg>
+            <div><h3>Windows</h3><p class="dl__meta">Windows x64</p></div>
+            <span class="dl__size">155,9 МБ</span>
+          </div>
+          <a class="btn btn--solid btn--block" href="https://github.com/YumDaniil/prism-agent/releases/download/build-334/Prism-Agent-0.1.11.28-windows.zip">Скачать для Windows</a>
+          <p class="dl__hint">Распакуйте архив и запустите <code>prism_agent.exe</code>. Если появится SmartScreen — «Подробнее» → «Выполнить в любом случае».</p>
+        </article>
+
+        <article class="dl reveal" style="--d:.14s">
+          <div class="dl__head">
+            <svg class="dl__icon" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M12 2.5c-1.8 0-3.2 1.4-3.2 3.2v1.1c.5-.5 1.2-.9 2-1 .3 0 .5.2.5.5s-.2.5-.5.6c-1.2.3-2.2 1.2-2.5 2.4l-.2.9c-.7-.2-1.4-.1-2 .2-1.6.6-2.8 2-3.1 3.7-.4 2 .1 4 1.4 5.5 1 1.2 2.5 1.9 4.1 1.9.9 0 1.8-.2 2.6-.6.3.2.6.3.9.3s.6-.1.9-.3c.8.4 1.7.6 2.6.6 1.6 0 3.1-.7 4.1-1.9 1.3-1.5 1.8-3.5 1.4-5.5-.3-1.7-1.5-3.1-3.1-3.7-.6-.3-1.3-.4-2-.2l-.2-.9c-.3-1.2-1.3-2.1-2.5-2.4-.3-.1-.5-.3-.5-.6s.2-.5.5-.5c.8.1 1.5.5 2 1V5.7c0-1.8-1.4-3.2-3.2-3.2Zm-1.6 6.3c.5 0 .9.4.9.9s-.4.9-.9.9-.9-.4-.9-.9.4-.9.9-.9Zm3.2 0c.5 0 .9.4.9.9s-.4.9-.9.9-.9-.4-.9-.9.4-.9.9-.9Zm-1.6 3.1c1 0 1.9.3 2.4.8.2.2.2.5 0 .7-.2.2-.5.2-.7 0-.4-.3-1-.5-1.7-.5s-1.3.2-1.7.5c-.2.2-.5.2-.7 0-.2-.2-.2-.5 0-.7.5-.5 1.4-.8 2.4-.8Z"/></svg>
+            <div><h3>Linux</h3><p class="dl__meta">Linux x64</p></div>
+            <span class="dl__size">126,0 МБ</span>
+          </div>
+          <a class="btn btn--solid btn--block" href="https://github.com/YumDaniil/prism-agent/releases/download/build-334/Prism-Agent-0.1.11.28-linux.tar.gz">Скачать для Linux</a>
+          <p class="dl__hint">Распакуйте архив: в папке <code>Prism-Agent</code> запустите <code>./prism_agent</code>.</p>
+        </article>
+      </div>
+
+      <p class="downloads__all reveal"><a href="https://github.com/YumDaniil/prism-agent/releases" target="_blank" rel="noopener">Все релизы и история изменений на GitHub →</a></p>
+    </section>
+
+    <!-- ================= WHAT'S NEW ================= -->
+    <section class="section section--news">
+      <div class="news reveal">
+        <div class="news__head">
+          <p class="kicker">Что нового</p>
+          <h2 class="news__title">0.1.11.28 <span class="muted">· build 334</span></h2>
+        </div>
+        <ul class="news__list">
+          <li><b>Окно установки ядра.</b> При первом запуске сразу открывается окно «Установка ядра» с полосой прогресса и счётчиком файлов — приложение больше не выглядит зависшим, пока копирует ядро.</li>
+          <li><b>Строгая проверка копии.</b> Ядро считается установленным, только если файлы на месте и их количество совпадает с исходным.</li>
+          <li><b>Журнал установки.</b> <code>install.log</code> в папке данных расскажет, что делало приложение при установке ядра.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ================= FAQ ================= -->
+    <section class="section" id="faq">
+      <div class="section__head reveal">
+        <p class="kicker">Вопросы</p>
+        <h2 class="section__title">Частые вопросы</h2>
+      </div>
+
+      <div class="faq reveal">
+        <details class="faq__item">
+          <summary>Нужен ли аккаунт или подписка?</summary>
+          <p>Нет. У Prism Agent нет регистрации, подписки и собственных серверов. Приложение скачивается бесплатно; модели оплачиваются выбранному провайдеру по вашему ключу.</p>
+        </details>
+        <details class="faq__item">
+          <summary>Куда сохраняются чаты, навыки и ключи?</summary>
+          <p>В одну системную папку: на macOS — <code>~/.prism-agent</code>, на Linux — <code>~/.local/share/prism-agent</code>, на Windows — <code>%APPDATA%\prism-agent</code>. Внутри — <code>core/</code> (ядро), <code>profile/</code> (чаты, навыки, память, настройки и ключи) и <code>client-state.json</code> (вид интерфейса).</p>
+        </details>
+        <details class="faq__item">
+          <summary>Нужен ли интернет?</summary>
+          <p>Для облачной модели — да: приложение обращается к выбранному провайдеру напрямую по вашему ключу. Есть и локальные варианты, например LM Studio.</p>
+        </details>
+        <details class="faq__item">
+          <summary>Это безопасно — давать агенту доступ к файлам?</summary>
+          <p>Перед действием агент запрашивает подтверждение: вы видите, что именно он собирается сделать, и выбираете «Разрешить» или «Запретить». Данные и ключи лежат только на вашем компьютере.</p>
+        </details>
+        <details class="faq__item">
+          <summary>Что такое ядро — Prism Agent Core?</summary>
+          <p>Это сердце приложения: агент, инструменты, навыки и память. Ядро уже входит в архив вместе с Python и библиотеками; при первом запуске оно копируется в системную папку и дальше запускается оттуда.</p>
+        </details>
+        <details class="faq__item">
+          <summary>На каких системах работает?</summary>
+          <p>macOS 14 или новее (Apple Silicon), Windows x64 и Linux x64.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer__inner">
+      <div class="footer__brand">
+        <div class="footer__wordmark" aria-hidden="true">PRISM<br>AGENT</div>
+        <p class="footer__tag">ИИ-агент, который живёт на вашем компьютере.</p>
+      </div>
+      <div class="footer__cols">
+        <div>
+          <h4>Продукт</h4>
+          <a href="#features">Возможности</a>
+          <a href="#screens">Интерфейс</a>
+          <a href="#inside">Как устроен</a>
+          <a href="#download">Установка</a>
+        </div>
+        <div>
+          <h4>Ресурсы</h4>
+          <a href="https://github.com/YumDaniil/prism-agent" target="_blank" rel="noopener">GitHub</a>
+          <a href="https://github.com/YumDaniil/prism-agent/releases" target="_blank" rel="noopener">Релизы</a>
+          <a href="#faq">Вопросы</a>
+        </div>
+        <div>
+          <h4>Связь</h4>
+          <a href="mailto:prerelease@prism-agent.ru">prerelease@prism-agent.ru</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer__bottom">
+      <span>© 2026 Prism Agent · prismagent.ru</span>
+      <span>Использует код Hermes Agent (Nous Research) по лицензии MIT.</span>
+    </div>
+  </footer>
+
+  <a class="to-top" id="toTop" href="#top" aria-label="Наверх">
+    <svg viewBox="0 0 20 20" width="18" height="18" fill="none" aria-hidden="true"><path d="M10 16V5m0 0L5.5 9.5M10 5l4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </a>
+
+  <script src="assets/app.js"></script>
+</body>
+</html>
