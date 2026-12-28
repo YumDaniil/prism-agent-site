@@ -72,15 +72,16 @@
   var counters = Array.prototype.slice.call(doc.querySelectorAll('[data-count]'));
   function runCounter(el) {
     var target = parseInt(el.getAttribute('data-count'), 10) || 0;
-    if (reduceMotion || target === 0) { el.textContent = String(target); return; }
+    var suffix = el.getAttribute('data-suffix') || '';
+    if (reduceMotion || target === 0) { el.textContent = String(target) + suffix; return; }
     var t0 = null, dur = 900;
     function step(ts) {
       if (t0 === null) t0 = ts;
       var k = Math.min(1, (ts - t0) / dur);
       var eased = 1 - Math.pow(1 - k, 3);
-      el.textContent = String(Math.round(target * eased));
+      el.textContent = String(Math.round(target * eased)) + suffix;
       if (k < 1) window.requestAnimationFrame(step);
-      else el.textContent = String(target);
+      else el.textContent = String(target) + suffix;
     }
     window.requestAnimationFrame(step);
   }
