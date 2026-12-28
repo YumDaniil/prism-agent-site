@@ -40,9 +40,9 @@
           <stop offset="1" stop-color="#9b8cff"/>
         </linearGradient>
       </defs>
-      <path class="preloader__beam" d="M2 60 H46" stroke="url(#pl-beam)" stroke-width="3" stroke-linecap="round"/>
-      <path d="M52 24 L86 86 H18 Z" stroke="url(#pl-spec)" stroke-width="2.5" stroke-linejoin="round"/>
-      <path class="preloader__fan" d="M72 52 L118 22 M74 58 L118 44 M75 64 L118 66 M74 70 L118 88 M72 76 L118 104"
+      <path class="preloader__beam" d="M2 60 H30" stroke="url(#pl-beam)" stroke-width="3" stroke-linecap="round"/>
+      <path d="M60 30 L88 60 L60 90 L32 60 Z" stroke="url(#pl-spec)" stroke-width="2.5" stroke-linejoin="round"/>
+      <path class="preloader__fan" d="M88 60 L118 28 M88 60 L118 44 M88 60 L118 60 M88 60 L118 76 M88 60 L118 92"
             stroke="url(#pl-spec)" stroke-width="2" stroke-linecap="round"/>
     </svg>
     <div class="preloader__word">PRISM AGENT</div>
@@ -56,16 +56,9 @@
 
   <header class="nav" id="nav">
     <a class="nav__brand" href="#top" aria-label="Prism Agent – наверх">
-      <svg viewBox="0 0 32 32" width="26" height="26" fill="none" aria-hidden="true">
-        <defs>
-          <linearGradient id="lg-mark" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stop-color="#ffb86c"/>
-            <stop offset=".45" stop-color="#6fe3a1"/>
-            <stop offset="1" stop-color="#7f9cff"/>
-          </linearGradient>
-        </defs>
-        <path d="M16 3.5 L29 26.5 H3 Z" stroke="url(#lg-mark)" stroke-width="2.2" stroke-linejoin="round"/>
-        <path d="M16 11.5 L22 22 H10 Z" fill="url(#lg-mark)" opacity=".85"/>
+      <svg viewBox="0 0 32 32" width="28" height="28" fill="none" aria-hidden="true">
+        <rect x="1" y="1" width="30" height="30" rx="8" fill="currentColor" fill-opacity=".12"/>
+        <rect x="9.2" y="9.2" width="13.6" height="13.6" rx="1.6" stroke="currentColor" stroke-width="1.4" transform="rotate(45 16 16)"/>
       </svg>
       <span>Prism&nbsp;Agent</span>
     </a>
@@ -108,11 +101,11 @@
             <linearGradient id="spec-6" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7f9cff" stop-opacity=".0"/><stop offset=".3" stop-color="#7f9cff" stop-opacity=".55"/><stop offset="1" stop-color="#7f9cff" stop-opacity="0"/></linearGradient>
             <filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="6"/></filter>
           </defs>
-          <path class="prism-art__beam" d="M-40 430 L640 380" stroke="url(#beam-in)" stroke-width="3" filter="url(#soft)"/>
-          <path class="prism-art__beam prism-art__beam--core" d="M-40 430 L640 380" stroke="#fff" stroke-opacity=".55" stroke-width="1.4"/>
+          <path class="prism-art__beam" d="M-40 440 L515 440" stroke="url(#beam-in)" stroke-width="3" filter="url(#soft)"/>
+          <path class="prism-art__beam prism-art__beam--core" d="M-40 440 L515 440" stroke="#fff" stroke-opacity=".55" stroke-width="1.4"/>
           <g class="prism-art__prism">
-            <path d="M660 250 L830 560 H490 Z" stroke="rgba(255,255,255,.32)" stroke-width="1.5" fill="rgba(255,255,255,.02)"/>
-            <path d="M660 250 L700 560" stroke="rgba(255,255,255,.09)"/>
+            <path d="M660 260 L805 440 L660 620 L515 440 Z" stroke="rgba(255,255,255,.32)" stroke-width="1.5" fill="rgba(255,255,255,.02)"/>
+            <path d="M660 260 L660 620" stroke="rgba(255,255,255,.07)"/>
           </g>
           <g class="prism-art__spectrum">
             <path d="M790 420 L1500 60" stroke="url(#spec-1)" stroke-width="10" filter="url(#soft)"/>
