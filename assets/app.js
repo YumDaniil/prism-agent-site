@@ -1,4 +1,4 @@
-/* Prism Agent — сайт-презентация: движение, галерея, мелочи интерфейса. */
+/* Prism Agent – сайт-презентация: движение, галерея, мелочи интерфейса. */
 (function () {
   'use strict';
 
@@ -159,7 +159,7 @@
 
     function swap() {
       galleryImage.src = src;
-      galleryImage.alt = 'Prism Agent — ' + name;
+      galleryImage.alt = 'Prism Agent – ' + name;
       if (galleryImage.nextElementSibling) galleryImage.style.aspectRatio = '';
       if (galleryName) galleryName.textContent = name;
       if (galleryNum) galleryNum.textContent = pad(next + 1);
