@@ -83,9 +83,9 @@
 
     <!-- ================= HERO ================= -->
     <section class="hero" id="hero">
-      <div class="garland" id="garland" aria-hidden="true">
+      <div class="garland" aria-hidden="true">
         <svg viewBox="0 0 1000 62" preserveAspectRatio="none" focusable="false">
-          <path id="garlandWire" d="M0 6 Q 125 58 250 6 T 500 6 T 750 6 T 1000 6" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="1.4" vector-effect="non-scaling-stroke"/>
+          <path class="garland-wire" d="M0 6 Q 125 58 250 6 T 500 6 T 750 6 T 1000 6" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="1.4" vector-effect="non-scaling-stroke"/>
         </svg>
       </div>
       <div class="hero__bg" aria-hidden="true">
@@ -403,6 +403,7 @@ brew install --cask yumdaniil/prism-agent/prism-agent</code></pre>
           <li><b>Строгая проверка копии.</b> Ядро считается установленным, только если файлы на месте и их количество совпадает с исходным.</li>
           <li><b>Журнал установки.</b> <code>install.log</code> в папке данных расскажет, что делало приложение при установке ядра.</li>
         </ul>
+        <p class="news__ny">🎄 С Новым годом! Пусть в новом году всё будет по плану – и ни одной ошибки в логах.</p>
       </div>
     </section>
 
@@ -443,6 +444,40 @@ brew install --cask yumdaniil/prism-agent/prism-agent</code></pre>
   </main>
 
   <footer class="footer">
+    <div class="garland" aria-hidden="true">
+      <svg viewBox="0 0 1000 62" preserveAspectRatio="none" focusable="false">
+        <path class="garland-wire" d="M0 6 Q 125 58 250 6 T 500 6 T 750 6 T 1000 6" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="1.4" vector-effect="non-scaling-stroke"/>
+      </svg>
+    </div>
+
+    <div class="ny-footer reveal">
+      <svg class="ny-tree" viewBox="0 0 96 126" aria-hidden="true" fill="none">
+        <defs>
+          <linearGradient id="ny-tree-g" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#6fe3a1"/>
+            <stop offset="1" stop-color="#2f8a5a"/>
+          </linearGradient>
+        </defs>
+        <rect x="42" y="102" width="12" height="17" rx="2" fill="#6b4a2f"/>
+        <path d="M48 30 L66 58 H30 Z" fill="rgba(111,227,161,.10)" stroke="url(#ny-tree-g)" stroke-width="1.6" stroke-linejoin="round"/>
+        <path d="M48 52 L74 86 H22 Z" fill="rgba(111,227,161,.10)" stroke="url(#ny-tree-g)" stroke-width="1.6" stroke-linejoin="round"/>
+        <path d="M48 74 L82 112 H14 Z" fill="rgba(111,227,161,.10)" stroke="url(#ny-tree-g)" stroke-width="1.6" stroke-linejoin="round"/>
+        <path d="M48 6 l4.2 9.4 10.3 1 -7.7 7.2 2.1 10.2 -8.9 -5.2 -8.9 5.2 2.1 -10.2 -7.7 -7.2 10.3 -1 z" fill="#ffe066"/>
+        <circle class="tw" cx="40" cy="50" r="3" fill="#ff6b5a" style="animation-delay:-.4s"/>
+        <circle class="tw" cx="56" cy="52" r="2.6" fill="#5ad1e6" style="animation-delay:-1.3s"/>
+        <circle class="tw" cx="34" cy="78" r="3" fill="#ffb347" style="animation-delay:-2.1s"/>
+        <circle class="tw" cx="60" cy="80" r="3" fill="#b58cff" style="animation-delay:-.9s"/>
+        <circle class="tw" cx="48" cy="94" r="2.6" fill="#ffe066" style="animation-delay:-1.8s"/>
+        <circle class="tw" cx="30" cy="102" r="2.4" fill="#7f9cff" style="animation-delay:-2.6s"/>
+        <circle class="tw" cx="66" cy="101" r="2.6" fill="#6fe3a1" style="animation-delay:-.2s"/>
+      </svg>
+      <div class="ny-footer__copy">
+        <p class="kicker">С наступающим!</p>
+        <h3 class="ny-footer__title">С Новым, 2027 годом!</h3>
+        <p class="ny-footer__text">Пусть он принесёт больше тёплых вечеров, лёгких решений и поводов для радости. Здоровья, удачи и вдохновения – вам и вашим близким, а рутину пусть возьмёт на себя Prism Agent.</p>
+      </div>
+    </div>
+
     <div class="footer__inner">
       <div class="footer__brand">
         <div class="footer__wordmark" aria-hidden="true">PRISM<br>AGENT</div>

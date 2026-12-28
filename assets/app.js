@@ -378,27 +378,29 @@
     toastTimer = setTimeout(function () { toastEl.classList.remove('is-visible'); }, 2800);
   }
 
-  // Гирлянда: лампочки расставляются вдоль провода
-  var garlandEl = doc.getElementById('garland');
-  var garlandWire = doc.getElementById('garlandWire');
+  // Гирлянды (hero и подвал): лампочки расставляются вдоль провода
+  var garlands = Array.prototype.slice.call(doc.querySelectorAll('.garland'));
   var bulbColors = ['#ff6b5a', '#ffb347', '#ffe066', '#6fe3a1', '#5ad1e6', '#7f9cff', '#b58cff'];
   function buildGarland() {
-    if (!garlandEl || !garlandWire) return;
-    Array.prototype.slice.call(garlandEl.querySelectorAll('.bulb')).forEach(function (b) { b.remove(); });
-    var W = garlandEl.clientWidth;
-    if (!W) return;
-    var len = garlandWire.getTotalLength();
-    var n = Math.max(5, Math.min(26, Math.round(W / 62)));
-    for (var i = 0; i < n; i++) {
-      var pt = garlandWire.getPointAtLength(len * (i + 0.5) / n);
-      var b = doc.createElement('span');
-      b.className = 'bulb';
-      b.style.left = (pt.x * (W / 1000)).toFixed(1) + 'px';
-      b.style.top = pt.y.toFixed(1) + 'px';
-      b.style.setProperty('--bc', bulbColors[i % bulbColors.length]);
-      b.style.animationDelay = (-i * 0.37).toFixed(2) + 's';
-      garlandEl.appendChild(b);
-    }
+    garlands.forEach(function (g) {
+      var wire = g.querySelector('.garland-wire');
+      if (!wire) return;
+      Array.prototype.slice.call(g.querySelectorAll('.bulb')).forEach(function (b) { b.remove(); });
+      var W = g.clientWidth, H = g.clientHeight;
+      if (!W || !H) return;
+      var len = wire.getTotalLength();
+      var n = Math.max(5, Math.min(26, Math.round(W / 62)));
+      for (var i = 0; i < n; i++) {
+        var pt = wire.getPointAtLength(len * (i + 0.5) / n);
+        var b = doc.createElement('span');
+        b.className = 'bulb';
+        b.style.left = (pt.x * (W / 1000)).toFixed(1) + 'px';
+        b.style.top = (pt.y * H / 62).toFixed(1) + 'px';
+        b.style.setProperty('--bc', bulbColors[i % bulbColors.length]);
+        b.style.animationDelay = (-i * 0.37).toFixed(2) + 's';
+        g.appendChild(b);
+      }
+    });
   }
   buildGarland();
   window.addEventListener('resize', buildGarland);
