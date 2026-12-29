@@ -514,6 +514,15 @@
     cdTimer = setInterval(cdTick, 1000);
   }
 
+  // Цель Метрики «download»: клик по кнопке скачивания архива
+  doc.addEventListener('click', function (ev) {
+    var a = ev.target && ev.target.closest ? ev.target.closest('a[href*="releases/download/"]') : null;
+    if (!a) return;
+    if (typeof window.ym === 'function') {
+      window.ym(116142527, 'reachGoal', 'download');
+    }
+  });
+
   window.__prismSiteReady = true;
 })();
 
