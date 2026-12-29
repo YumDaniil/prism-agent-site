@@ -493,7 +493,7 @@
       if (ms <= 0) {
         cdBox.classList.add('is-done');
         if (cdTitle) cdTitle.textContent = 'Релиз вышел!';
-        if (cdNote) cdNote.innerHTML = 'Новая версия уже на сайте – <a href="#download">скачать</a>.';
+        if (cdNote) cdNote.innerHTML = 'Релиз уже на сайте – <a href="#download">скачать</a>.';
         if (cdTimer) clearInterval(cdTimer);
         return;
       }
