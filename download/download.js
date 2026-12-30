@@ -1,26 +1,26 @@
 (function () {
   'use strict';
 
-  var VERSION = '0.1.11.31';
-  var TAG = 'build-337';
+  var VERSION = '0.1.12.1';
+  var TAG = 'build-338';
   var BASE = 'https://github.com/YumDaniil/prism-agent/releases/download/' + TAG + '/Prism-Agent-' + VERSION + '-';
   var OS = {
     mac: {
       name: 'macOS',
       file: 'macos.zip',
-      meta: 'macOS 14+ · Apple Silicon (arm64) · 186,0 МБ · ZIP',
+      meta: 'macOS 14+ · Apple Silicon (arm64) · 186,4 МБ · ZIP',
       label: 'Скачать для macOS'
     },
     win: {
       name: 'Windows',
       file: 'windows.zip',
-      meta: 'Windows x64 · 172,3 МБ · ZIP',
+      meta: 'Windows x64 · 172,2 МБ · ZIP',
       label: 'Скачать для Windows'
     },
     linux: {
       name: 'Linux',
       file: 'linux.tar.gz',
-      meta: 'Linux x64 · 141,1 МБ · TAR.GZ',
+      meta: 'Linux x64 · 140,8 МБ · TAR.GZ',
       label: 'Скачать для Linux'
     }
   };
