@@ -54,7 +54,7 @@
   /* ---------- Активный пункт меню ---------- */
   var navLinks = Array.prototype.slice.call(doc.querySelectorAll('.nav__links a'));
   var sections = navLinks
-    .map(function (a) { return doc.querySelector(a.getAttribute('href')); })
+    .map(function (a) { var h = a.getAttribute('href') || ''; return h.charAt(0) === '#' ? doc.querySelector(h) : null; })
     .filter(Boolean);
   function markCurrentSection() {
     if (!navLinks.length) return;
@@ -493,7 +493,7 @@
       if (ms <= 0) {
         cdBox.classList.add('is-done');
         if (cdTitle) cdTitle.textContent = 'Релиз вышел!';
-        if (cdNote) cdNote.innerHTML = 'Релиз уже на сайте – <a href="#download">скачать</a>.';
+        if (cdNote) cdNote.innerHTML = 'Релиз уже на сайте – <a href="/download">скачать</a>.';
         if (cdTimer) clearInterval(cdTimer);
         return;
       }
