@@ -1,8 +1,8 @@
 (function () {
   'use strict';
 
-  var VERSION = '0.1.12.6';
-  var TAG = 'build-343';
+  var VERSION = '0.1.12.7';
+  var TAG = 'build-344';
   var BASE = 'https://github.com/YumDaniil/prism-agent/releases/download/' + TAG + '/Prism-Agent-' + VERSION + '-';
   var OS = {
     mac: {
