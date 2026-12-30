@@ -652,3 +652,35 @@ kbd {
   .dust { display: none; }
   .marquee__track { animation: none; }
 }
+
+/* ============================ Интерактив: блик за курсором, рябь, режимы ============================ */
+.cursor-glow {
+  position: fixed; left: 0; top: 0; width: 600px; height: 600px; z-index: 0;
+  pointer-events: none; border-radius: 50%;
+  background: radial-gradient(circle, rgba(127,156,255,.10) 0%, rgba(90,209,230,.05) 38%, transparent 65%);
+  opacity: 0; transition: opacity .5s ease; will-change: transform;
+}
+.cursor-glow.is-on { opacity: 1; }
+
+.btn { position: relative; overflow: hidden; }
+.ripple {
+  position: absolute; border-radius: 50%; pointer-events: none;
+  transform: translate(-50%, -50%) scale(0);
+  background: radial-gradient(circle, rgba(255,255,255,.6), rgba(255,255,255,0) 70%);
+  animation: ripple .6s ease-out forwards;
+}
+.btn--solid .ripple { background: radial-gradient(circle, rgba(0,0,0,.16), rgba(0,0,0,0) 70%); }
+@keyframes ripple { to { transform: translate(-50%, -50%) scale(1); opacity: 0; } }
+
+.bento { perspective: 1400px; }
+.modes li { transition: background .4s ease, box-shadow .4s ease; }
+.modes li.is-hot { background: linear-gradient(90deg, rgba(255,255,255,.07), rgba(255,255,255,0) 75%); box-shadow: inset 2px 0 0 var(--s-cyan); }
+.modes li.is-hot b { color: #fff; }
+.modes li.is-hot span { color: #d0d2cd; }
+
+.faq__item[open] p { animation: faqIn .32s ease both; }
+@keyframes faqIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .cursor-glow, .ripple { display: none; }
+}

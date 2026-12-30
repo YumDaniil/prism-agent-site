@@ -316,6 +316,13 @@
     window.addEventListener('resize', resize);
     resize();
 
+    // Курсор: к точкам рядом с ним тянутся тонкие лучи.
+    var ptr = { x: -1e4, y: -1e4, on: false };
+    window.addEventListener('pointermove', function (ev) {
+      ptr.x = ev.clientX; ptr.y = ev.clientY; ptr.on = true;
+    }, { passive: true });
+    doc.addEventListener('mouseleave', function () { ptr.on = false; });
+
     var last = 0;
     function frame(ts) {
       window.requestAnimationFrame(frame);
@@ -334,6 +341,28 @@
         ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
         ctx.fillStyle = 'rgba(' + d.c + ',' + d.a + ')';
         ctx.fill();
+      }
+      if (ptr.on) {
+        var R = 170;
+        for (i = 0; i < dots.length; i++) {
+          d = dots[i];
+          var ddx = d.x - ptr.x, ddy = d.y - ptr.y;
+          var dist2 = ddx * ddx + ddy * ddy;
+          if (dist2 < R * R) {
+            var dist = Math.sqrt(dist2);
+            var k = 1 - dist / R;
+            ctx.beginPath();
+            ctx.moveTo(d.x, d.y);
+            ctx.lineTo(ptr.x, ptr.y);
+            ctx.strokeStyle = 'rgba(160,190,255,' + (k * 0.22).toFixed(3) + ')';
+            ctx.lineWidth = 0.6;
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(d.x, d.y, d.r * (1 + k * 0.8), 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(' + d.c + ',' + Math.min(1, d.a + k * 0.25).toFixed(3) + ')';
+            ctx.fill();
+          }
+        }
       }
       if (snow.length) {
         snowMul += (1 - snowMul) * 0.006;
@@ -522,6 +551,108 @@
       window.ym(116142527, 'reachGoal', 'download');
     }
   });
+
+  /* ---------- Интерактив: блик за курсором, магнитные кнопки, рябь, наклон карточек ---------- */
+  if (!reduceMotion) {
+    // Мягкий блик, который следует за курсором по всей странице.
+    var cursorGlow = doc.createElement('div');
+    cursorGlow.className = 'cursor-glow';
+    cursorGlow.setAttribute('aria-hidden', 'true');
+    doc.body.appendChild(cursorGlow);
+    var glowRaf = null, glowPos = null;
+    window.addEventListener('pointermove', function (ev) {
+      if (ev.pointerType === 'touch') return;
+      glowPos = { x: ev.clientX, y: ev.clientY };
+      if (!glowRaf) {
+        glowRaf = window.requestAnimationFrame(function () {
+          glowRaf = null;
+          if (!glowPos) return;
+          cursorGlow.style.transform = 'translate3d(' + (glowPos.x - 300) + 'px,' + (glowPos.y - 300) + 'px,0)';
+          cursorGlow.classList.add('is-on');
+        });
+      }
+    }, { passive: true });
+
+    // Магнитные кнопки: чуть тянутся к курсору (свойство translate не спорит с hover-трансформом).
+    doc.querySelectorAll('.btn').forEach(function (btn) {
+      btn.addEventListener('pointermove', function (ev) {
+        var r = btn.getBoundingClientRect();
+        var dx = (ev.clientX - (r.left + r.width / 2)) / (r.width / 2);
+        var dy = (ev.clientY - (r.top + r.height / 2)) / (r.height / 2);
+        btn.style.translate = (dx * 4).toFixed(1) + 'px ' + (dy * 3).toFixed(1) + 'px';
+      });
+      btn.addEventListener('pointerleave', function () { btn.style.translate = ''; });
+    });
+
+    // Рябь по нажатию на кнопку.
+    doc.addEventListener('pointerdown', function (ev) {
+      var btn = ev.target && ev.target.closest ? ev.target.closest('.btn') : null;
+      if (!btn) return;
+      var r = btn.getBoundingClientRect();
+      var size = Math.max(r.width, r.height) * 1.5;
+      var ripple = doc.createElement('i');
+      ripple.className = 'ripple';
+      ripple.style.left = (ev.clientX - r.left) + 'px';
+      ripple.style.top = (ev.clientY - r.top) + 'px';
+      ripple.style.width = size + 'px';
+      ripple.style.height = size + 'px';
+      btn.appendChild(ripple);
+      setTimeout(function () { if (ripple.parentNode) ripple.parentNode.removeChild(ripple); }, 650);
+    });
+
+    // Параллакс фоновой призмы в hero за курсором.
+    var prismArt = doc.querySelector('.prism-art');
+    if (prismArt) {
+      var pRaf = null, pPos = null;
+      window.addEventListener('pointermove', function (ev) {
+        if (ev.pointerType === 'touch') return;
+        pPos = { x: ev.clientX / window.innerWidth - 0.5, y: ev.clientY / window.innerHeight - 0.5 };
+        if (!pRaf) {
+          pRaf = window.requestAnimationFrame(function () {
+            pRaf = null;
+            if (!pPos) return;
+            prismArt.style.transform = 'translate3d(' + (pPos.x * -26).toFixed(1) + 'px,' + (pPos.y * -16).toFixed(1) + 'px,0)';
+          });
+        }
+      }, { passive: true });
+    }
+
+    // Лёгкий 3D-наклон карточек «Возможностей» (вместе с подъёмом при наведении).
+    doc.querySelectorAll('.card').forEach(function (card) {
+      var cRaf = null, cPend = null;
+      card.addEventListener('pointermove', function (ev) {
+        var r = card.getBoundingClientRect();
+        var x = (ev.clientX - r.left) / r.width - 0.5;
+        var y = (ev.clientY - r.top) / r.height - 0.5;
+        cPend = { x: Math.max(-1, Math.min(1, x * 2)), y: Math.max(-1, Math.min(1, y * 2)) };
+        if (!cRaf) {
+          cRaf = window.requestAnimationFrame(function () {
+            cRaf = null;
+            if (!cPend) return;
+            card.style.transform = 'translateY(-3px) rotateX(' + (cPend.y * -2).toFixed(2) + 'deg) rotateY(' + (cPend.x * 2).toFixed(2) + 'deg)';
+          });
+        }
+      });
+      card.addEventListener('pointerleave', function () { cPend = null; card.style.transform = ''; });
+    });
+
+    // «Пять режимов»: по очереди подсвечиваем строку; наведение на карточку останавливает.
+    var modeRows = Array.prototype.slice.call(doc.querySelectorAll('.modes li'));
+    if (modeRows.length > 1) {
+      var modeIdx = 0, modeTimer = null;
+      var hotMode = function () {
+        modeRows.forEach(function (li, i) { li.classList.toggle('is-hot', i === modeIdx); });
+        modeIdx = (modeIdx + 1) % modeRows.length;
+      };
+      hotMode();
+      modeTimer = setInterval(function () { if (!doc.hidden) hotMode(); }, 2600);
+      var modesCard = modeRows[0].closest('.card');
+      if (modesCard) {
+        modesCard.addEventListener('mouseenter', function () { if (modeTimer) { clearInterval(modeTimer); modeTimer = null; } });
+        modesCard.addEventListener('mouseleave', function () { if (!modeTimer) modeTimer = setInterval(hotMode, 2600); });
+      }
+    }
+  }
 
   window.__prismSiteReady = true;
 })();
