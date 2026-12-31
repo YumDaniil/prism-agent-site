@@ -1,14 +1,14 @@
 (function () {
   'use strict';
 
-  var VERSION = '0.1.13.10';
-  var TAG = 'build-359';
+  var VERSION = '0.1.13.11';
+  var TAG = 'build-360';
   var BASE = 'https://github.com/YumDaniil/prism-agent/releases/download/' + TAG + '/Prism-Agent-' + VERSION + '-';
   var OS = {
     mac: {
       name: 'macOS',
       file: 'macos.zip',
-      meta: 'macOS 14+ · Apple Silicon (arm64) · 194,1 МБ · ZIP',
+      meta: 'macOS 14+ · Apple Silicon (arm64) · 194,2 МБ · ZIP',
       label: 'Скачать для macOS'
     },
     win: {
