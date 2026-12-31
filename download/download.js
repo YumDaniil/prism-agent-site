@@ -14,7 +14,7 @@
     win: {
       name: 'Windows',
       file: 'windows.zip',
-      meta: 'Windows x64 · 172,4 МБ · ZIP',
+      meta: 'Windows x64 · 172,5 МБ · ZIP',
       label: 'Скачать для Windows'
     },
     linux: {
